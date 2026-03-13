@@ -1,0 +1,30 @@
+// Top-level build file
+buildscript {
+    ext {
+        compose_version = '1.5.0'
+        hilt_version = '2.48'
+        kotlin_version = '1.9.0'
+        agp_version = '8.1.0'
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath "com.android.tools.build:gradle:$agp_version"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath "com.google.dagger:hilt-android-gradle-plugin:$hilt_version"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url "https://salesforce-marketing-cloud.github.io/Salesforce-Data-360-SDK-Android/repository" }
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}
