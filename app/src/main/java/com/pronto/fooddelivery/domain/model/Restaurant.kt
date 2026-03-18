@@ -5,5 +5,6 @@ data class Restaurant(
     val name: String,
     val rating: Double,
     val deliveryTimeMinutes: Int,
+    val category: String, // e.g., "Pizza", "Burger"
     val personalizedScore: Double = 0.0
 )
