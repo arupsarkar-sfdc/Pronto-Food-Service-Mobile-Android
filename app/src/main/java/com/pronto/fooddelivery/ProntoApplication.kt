@@ -37,8 +37,8 @@ class ProntoApplication : Application() {
         // Mirroring the iOS pattern: Define the configuration and initialize the service.
         // This configuration object holds our unique Salesforce credentials.
         val config = DataCloudConfiguration(
-            appId = "YOUR_APP_ID",
-            endpoint = "YOUR_ENDPOINT_URL",
+            appId = "ce333cb4-dc26-4fe0-afe4-2b79e01c8a49",
+            endpoint = "mnrw0zbyh0yt0mldmmytqzrxg0.c360a.salesforce.com",
             enableLogging = true,
             trackLifecycle = true,
             trackScreens = true
