@@ -1,20 +1,20 @@
 package com.pronto.fooddelivery.data.service
 
+import android.content.Context
 import com.pronto.fooddelivery.domain.service.EngagementService
 import org.junit.Before
 import org.junit.Test
 import io.mockk.mockk
-import io.mockk.verify
 
 class EngagementServiceTest {
 
     private lateinit var engagementService: EngagementService
+    private val mockContext = mockk<Context>(relaxed = true)
 
     @Before
     fun setup() {
-        // Since it's a wrapper, we'll verify it doesn't crash 
-        // and logs appropriately in a real environment.
-        engagementService = EngagementServiceImpl()
+        // Provide mock context
+        engagementService = EngagementServiceImpl(mockContext)
     }
 
     @Test

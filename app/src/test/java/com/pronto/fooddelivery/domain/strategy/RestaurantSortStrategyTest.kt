@@ -7,9 +7,9 @@ import org.junit.Test
 class RestaurantSortStrategyTest {
 
     private val restaurants = listOf(
-        Restaurant("1", "A", 4.0, 30, 0.5),
-        Restaurant("2", "B", 4.5, 20, 0.8),
-        Restaurant("3", "C", 3.5, 40, 0.2)
+        Restaurant("1", "A", 4.0, 30, "Pizza", "", 0.5),
+        Restaurant("2", "B", 4.5, 20, "Burger", "", 0.8),
+        Restaurant("3", "C", 3.5, 40, "Sushi", "", 0.2)
     )
 
     @Test
