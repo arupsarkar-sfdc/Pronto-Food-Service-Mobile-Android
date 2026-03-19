@@ -1,11 +1,15 @@
 package com.pronto.fooddelivery.ui.screens.home
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -13,25 +17,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
 import com.pronto.fooddelivery.domain.model.Restaurant
 
-/**
- * NAME: HomeScreen
- * FUNCTIONALITY: The primary UI component of the app. It displays a list of restaurants 
- * and a real-time 'LIVE SALESFORCE LOGS' inspector card at the bottom. It facilitates 
- * engagement tracking via user interaction.
- * 
- * DEPENDENCIES: 
- * - HomeViewModel (State and logic)
- * - Material 3 (UI components)
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -43,7 +40,6 @@ fun HomeScreen(
     val context = LocalContext.current
     val scrollState = rememberScrollState()
     
-    // Automatically scroll the log card to the bottom when a new JSON entry arrives
     LaunchedEffect(fullLog) {
         scrollState.animateScrollTo(scrollState.maxValue)
     }
@@ -51,17 +47,39 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Pronto Food Delivery", fontWeight = FontWeight.Bold) },
+                title = { 
+                    Text(
+                        "Pronto", 
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 24.sp
+                    )
+                },
                 actions = {
-                    IconButton(onClick = { showProfileDialog = true }) {
-                        Icon(imageVector = Icons.Default.AccountCircle, contentDescription = "Profile", modifier = Modifier.size(32.dp))
+                    // Modern Styled Profile Icon
+                    Surface(
+                        modifier = Modifier
+                            .padding(end = 16.dp)
+                            .size(40.dp),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
+                        onClick = { showProfileDialog = true }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                contentDescription = "Profile",
+                                modifier = Modifier.size(28.dp),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
                     }
                 }
             )
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            // Restaurant List weighted to take available space
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(16.dp),
@@ -78,9 +96,8 @@ fun HomeScreen(
                 }
             }
 
-            // LIVE JSON LOG BUFFER (For Educational Visualization)
             Card(
-                modifier = Modifier.fillMaxWidth().height(250.dp).padding(8.dp),
+                modifier = Modifier.fillMaxWidth().height(200.dp).padding(8.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E)),
                 elevation = CardDefaults.cardElevation(8.dp)
             ) {
@@ -93,9 +110,8 @@ fun HomeScreen(
                 }
             }
 
-            // Build version tag for verification
             Box(modifier = Modifier.fillMaxWidth().padding(4.dp), contentAlignment = Alignment.Center) {
-                Text(text = "Build Version: 1.1.1", color = Color.Gray, fontSize = 10.sp)
+                Text(text = "Build Version: 1.1.3", color = Color.Gray, fontSize = 10.sp)
             }
         }
 
@@ -111,26 +127,56 @@ fun HomeScreen(
     }
 }
 
-/**
- * UI Component for a single restaurant tile.
- */
 @Composable
 fun RestaurantItem(restaurant: Restaurant, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = restaurant.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "⭐ ${restaurant.rating} • ${restaurant.category}", fontSize = 14.sp)
+        Column {
+            AsyncImage(
+                model = restaurant.imageUrl,
+                contentDescription = restaurant.name,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
+                contentScale = ContentScale.Crop
+            )
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = restaurant.name, 
+                        style = MaterialTheme.typography.titleLarge, 
+                        fontWeight = FontWeight.Bold
+                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text(
+                            text = " ${restaurant.deliveryTimeMinutes} min ",
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "⭐ ${restaurant.rating} • ${restaurant.category}", 
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
 
-/**
- * Modal dialog for triggering the Salesforce Identity API.
- */
 @Composable
 fun ProfileDialog(onDismiss: () -> Unit, onSubmit: (String, String, String) -> Unit) {
     var firstName by remember { mutableStateOf("") }
